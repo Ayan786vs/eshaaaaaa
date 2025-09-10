@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For Esha ❤️</title>
+  <style>
+    :root{
+      --p1: #ffdde1;
+      --p2: #fbc2eb;
+      --p3: #a18cd1;
+      --p4: #f6d365;
+      --accent1: rgba(255,75,130,0.95);
+      --accent2: rgba(124,92,255,0.95);
+    }
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Arial;overflow:hidden}
+
+    /* animated gradient background */
+    .bg {
+      position:fixed;inset:0;z-index:0;background:linear-gradient(120deg,var(--p1),var(--p2));
+      background-size: 600% 600%;
+      animation: gradientShift 12s ease infinite;
+      filter: saturate(1.05);
+    }
+    @keyframes gradientShift{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    /* center stage */
+    .stage{position:relative;z-index:5;height:100vh;display:flex;align-items:center;justify-content:center}
+    h1{font-size: clamp(44px,8vw,92px);color:#fff;margin:0;padding:12px 20px;border-radius:18px;text-align:center;display:inline-block;backdrop-filter: blur(6px);}
+
+    /* heartbeat for title */
+    .pulse{animation: heartbeat 1.2s ease-in-out infinite;transform-origin:center center;}
+    @keyframes heartbeat{
+      0%{transform:scale(1)}
+      25%{transform:scale(1.06)}
+      40%{transform:scale(0.98)}
+      60%{transform:scale(1.04)}
+      100%{transform:scale(1)}
+    }
+
+    /* floating items common */
+    .float{position:absolute;font-weight:700;color:#fff;text-shadow:0 6px 28px rgba(6,2,20,0.35)}
+
+    /* hearts styling (CSS hearts) */
+    .heart{
+      position:absolute; width: 28px; height: 28px; background:var(--accent1); transform: rotate(45deg);
+      border-radius:6px; box-shadow:0 8px 30px rgba(255,60,120,0.18), inset 0 -4px 8px rgba(0,0,0,0.08);
+      filter: drop-shadow(0 6px 20px rgba(124,92,255,0.08));
+    }
+    .heart::before, .heart::after{ content:''; position:absolute; width:28px; height:28px; background:var(--accent1); border-radius:50%; }
+    .heart::before{ top:-14px; left:0 }
+    .heart::after{ left:-14px; top:0 }
+
+    /* emoji style */
+    .emoji{position:absolute;font-size:30px;text-shadow: 0 8px 22px rgba(0,0,0,0.25);}
+
+    /* floating ESHA text style */
+    .eshaText{position:absolute;font-size:24px;font-weight:800;color:#fff;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent2));box-shadow:0 10px 30px rgba(124,92,255,0.18);}
+
+    /* glow variations */
+    .glowSmall{filter:drop-shadow(0 6px 18px rgba(255,100,150,0.28))}
+    .glowBig{filter:drop-shadow(0 14px 50px rgba(124,92,255,0.18))}
+
+    /* confetti canvas on top of bg but below main UI */
+    #confetti { position:fixed; inset:0; pointer-events:none; z-index:3 }
+
+    /* music control */
+    .controls{position:fixed;right:20px;bottom:18px;z-index:10;display:flex;gap:8px}
+    .btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.08);color:white;padding:10px 12px;border-radius:10px;backdrop-filter:blur(6px);cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none}
+
+    /* small responsive tweak */
+    @media (max-width:520px){ h1{font-size:36px;padding:10px} }
+
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <canvas id="confetti"></canvas>
+  <div class="stage">
+    <h1 class="pulse">❤️ ESHA ❤️</h1>
+  </div>
+
+  <!-- audio (browsers often block autoplay) -->
+  <audio id="bg-audio" loop crossorigin>
+    <!-- Optional: paste a public mp3 URL between src tags or control via the Play button -->
+    <source src="" type="audio/mpeg">
+  </audio>
+
+  <div class="controls">
+    <button class="btn primary" id="playBtn">Play music</button>
+    <button class="btn" id="burstBtn">Confetti burst</button>
+  </div>
+
+  <script>
+    /* ---------- utility: random helpers ---------- */
+    const rand = (min, max) => Math.random()*(max-min)+min;
+
+    /* ---------- floating objects creation ---------- */
+    function spawnHeart(){
+      const el = document.createElement('div');
+      el.className = 'heart glowsmall';
+      const size = rand(16,48);
+      el.style.width = size+'px'; el.style.height = size+'px';
+      el.style.left = rand(-8, 98)+'vw';
+      el.style.top = rand(80, 110)+'vh';
+      el.style.background = `linear-gradient(180deg, rgba(255,90,140,0.98), rgba(124,92,255,0.9))`;
+      el.style.zIndex = 4;
+      el.style.transform = 'rotate(45deg) scale('+ (rand(0.8,1.2)) +')';
+      el.style.opacity = rand(0.8,1);
+      const dur = rand(5,12);
+      el.style.transition = `transform ${dur}s linear, top ${dur}s linear, opacity ${dur}s linear`;
+      document.body.appendChild(el);
+      // trigger float
+      requestAnimationFrame(()=>{
+        el.style.top = rand(-20, -6)+'vh';
+        el.style.transform += ' translateY(-10px)';
+        el.style.opacity = 0;
+      });
+      setTimeout(()=>el.remove(), (dur*1000)+200);
+    }
+
+    function spawnEmoji(){
+      const el = document.createElement('div');
+      el.className = 'emoji glowBig';
+      el.textContent = '👉👈';
+      el.style.left = rand(-6, 94)+'vw';
+      el.style.top = rand(78, 110)+'vh';
+      el.style.opacity = rand(0.8,1);
+      const size = rand(22,46);
+      el.style.fontSize = size+'px';
+      const dur = rand(6,13);
+      el.style.transition = `top ${dur}s linear, opacity ${dur}s linear, transform ${dur}s linear`;
+      document.body.appendChild(el);
+      requestAnimationFrame(()=>{ el.style.top = rand(-24,-6)+'vh'; el.style.opacity=0; el.style.transform = `rotate(${rand(-20,20)}deg) scale(${rand(0.9,1.2)})` });
+      setTimeout(()=>el.remove(), (dur*1000)+300);
+    }
+
+    function spawnText(){
+      const el = document.createElement('div');
+      el.className = 'eshaText glowBig';
+      el.textContent = 'ESHA';
+      el.style.left = rand(6, 86)+'vw';
+      el.style.top = rand(78, 106)+'vh';
+      el.style.opacity = rand(0.85,1);
+      const dur = rand(7,14);
+      el.style.transition = `top ${dur}s linear, opacity ${dur}s linear, transform ${dur}s linear`;
+      document.body.appendChild(el);
+      requestAnimationFrame(()=>{ el.style.top = rand(-22,-6)+'vh'; el.style.opacity=0; el.style.transform = `translateY(-10px)` });
+      setTimeout(()=>el.remove(), (dur*1000)+300);
+    }
+
+    // spawn rates
+    const heartInterval = setInterval(spawnHeart, 260);
+    const emojiInterval = setInterval(spawnEmoji, 1400);
+    const textInterval = setInterval(spawnText, 1700);
+
+    /* ---------- small confetti system (canvas) ---------- */
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext('2d');
+    let W = confettiCanvas.width = innerWidth;
+    let H = confettiCanvas.height = innerHeight;
+    window.addEventListener('resize', ()=>{W=confettiCanvas.width=innerWidth; H=confettiCanvas.height=innerHeight});
+
+    function ConfettiParticle(x,y){
+      this.x = x; this.y = y; this.w = rand(6,14); this.h = rand(8,20);
+      this.vx = rand(-3,3); this.vy = rand(-8,-2);
+      this.color = `hsl(${rand(0,360)},70%,60%)`;
+      this.rot = rand(0,360); this.rotationSpeed = rand(-6,6);
+      this.gravity = 0.12 + Math.random()*0.08;
+      this.alpha = 1;
+    }
+    ConfettiParticle.prototype.step = function(){
+      this.vy += this.gravity; this.x += this.vx; this.y += this.vy; this.rot += this.rotationSpeed; this.alpha -= 0.008;
+    }
+    ConfettiParticle.prototype.draw = function(){
+      ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.rot*Math.PI/180); ctx.globalAlpha = Math.max(this.alpha,0);
+      ctx.fillStyle = this.color; ctx.fillRect(-this.w/2,-this.h/2,this.w,this.h); ctx.restore();
+    }
+
+    let particles = [];
+    function burst(x,y,count=60){
+      for(let i=0;i<count;i++) particles.push(new ConfettiParticle(x,y));
+    }
+
+    function updateConfetti(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i]; p.step(); p.draw();
+        if(p.y > H+40 || p.alpha<=0) particles.splice(i,1);
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // initial gentle confetti and a bigger burst on demand
+    setTimeout(()=>{ burst(W/2, H/2, 36) }, 600);
+
+    document.getElementById('burstBtn').addEventListener('click', ()=>{ burst(rand(100,W-100), rand(100, H-100), 120); });
+
+    /* ---------- music control ---------- */
+    const audio = document.getElementById('bg-audio');
+    const playBtn = document.getElementById('playBtn');
+    playBtn.addEventListener('click', async ()=>{
+      if(!audio.src){
+        // provide a gentle placeholder track you can replace later
+        audio.src = 'https://cdn.jsdelivr.net/gh/anars/blank-audio@master/1-second.mp3';
+      }
+      try{ if(audio.paused){ await audio.play(); playBtn.textContent = 'Pause music' } else { audio.pause(); playBtn.textContent = 'Play music' } }
+      catch(e){ alert('Browser blocked autoplay — tap Play again or allow audio.') }
+    });
+
+    /* ---------- optional: one-time confetti on load ---------- */
+    window.addEventListener('load', ()=>{ burst(W/2, H/2, 88); });
+
+    /* ---------- small extra sparkle: occasional larger glowing hearts ---------- */
+    setInterval(()=>{
+      const el = document.createElement('div'); el.className='heart glowBig';
+      const size = rand(60,120); el.style.width=size+'px'; el.style.height=size+'px';
+      el.style.left = rand(20,80)+'vw'; el.style.top = rand(85, 110)+'vh';
+      el.style.opacity = 0.95; el.style.background = `radial-gradient(circle at 30% 30%, rgba(255,120,160,0.95), rgba(124,92,255,0.9))`;
+      el.style.transition = `top ${rand(9,16)}s linear, opacity ${rand(9,16)}s linear, transform ${rand(9,16)}s linear`;
+      document.body.appendChild(el);
+      requestAnimationFrame(()=>{ el.style.top = rand(-24,-6)+'vh'; el.style.opacity = 0; el.style.transform+=' scale(1.02)'; });
+      setTimeout(()=>el.remove(), 16000);
+    }, 4200);
+
+    /* keep things from running mad if user leaves page */
+    document.addEventListener('visibilitychange', ()=>{
+      if(document.hidden){ clearInterval(heartInterval); clearInterval(emojiInterval); clearInterval(textInterval); }
+      else { /* re-enable with small delays */ setTimeout(()=>{ if(!heartInterval) setInterval(spawnHeart,260) },2000); }
+    });
+
+  </script>
+</body>
+</html>
